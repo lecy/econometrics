@@ -1,0 +1,255 @@
+/* ---------------------------------------------------------------------------
+   Tufte-style layout for the visualization guide, in the course site's fonts.
+   A text column on the left and a margin column on the right; .fullwidth
+   blocks span both. Fonts and colors match lectures4/open-science/*-notes.html.
+   --------------------------------------------------------------------------- */
+
+:root{
+  --ground:#ffffff;
+  --surface:#f3f4f6;
+  --ink:#1f2429;
+  --ink-mid:#4d565f;
+  --ink-soft:#6d7681;
+  --rule:#dcdfe4;
+  --rule-strong:#c3c8cf;
+  --accent:#bd5416;
+  --accent-ink:#8f3f10;
+  --accent-wash:#fbf0e7;
+  --navy:#153243;
+
+  --font-display:"Zilla Slab",Georgia,"Times New Roman",serif;
+  --font-body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  --font-serif:"Source Serif 4",Cambria,Georgia,"Times New Roman",serif;
+  --font-mono:Consolas,"SFMono-Regular",Menlo,monospace;
+
+  --main:37rem;        /* text column */
+  --gap:3rem;          /* gutter between text and margin */
+  --side:24rem;        /* margin column */
+  --page:calc(var(--main) + var(--gap) + var(--side));
+
+  --step--1:.8125rem;
+  --step-0:1.0625rem;
+  --step-1:1.25rem;
+  --step-2:1.5rem;
+  --step-3:2rem;
+  --step-4:2.75rem;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:var(--step-0);
+  line-height:1.62;
+}
+body,.wrap,.main-container{max-width:calc(var(--page) + 3rem);margin:0 auto;padding:0 1.5rem 5rem;}
+
+a{color:var(--accent-ink);text-decoration-thickness:1px;text-underline-offset:2px;}
+a:hover{color:var(--accent);}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* ---------- masthead ---------- */
+.masthead{
+  border-bottom:1px solid var(--rule);
+  padding:3.5rem 0 2rem;
+  margin-bottom:1rem;
+}
+.eyebrow{
+  font-size:var(--step--1);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:600;
+  color:var(--accent-ink);
+  margin:0 0 .9rem;
+}
+.eyebrow a{color:inherit;text-decoration:none;}
+.eyebrow a:hover{text-decoration:underline;}
+.masthead h1{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:var(--step-4);
+  line-height:1.06;
+  letter-spacing:-.015em;
+  margin:0 0 .9rem;
+  max-width:22ch;
+  text-wrap:balance;
+}
+.masthead .dek{margin:0;color:var(--ink-mid);font-size:var(--step-1);max-width:var(--main);}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.3rem;}
+.jump a{
+  font-size:var(--step--1);
+  font-weight:600;
+  text-decoration:none;
+  color:var(--ink-mid);
+  border:1px solid var(--rule-strong);
+  border-radius:2px;
+  padding:.36rem .7rem;
+}
+.jump a:hover{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-wash);}
+
+/* ---------- headings ---------- */
+h2{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:var(--step-3);
+  line-height:1.14;
+  margin:3.5rem 0 1.1rem;
+  max-width:var(--main);
+  text-wrap:balance;
+}
+h2 .num{
+  display:block;
+  font-family:var(--font-body);
+  font-size:var(--step--1);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--ink-soft);
+  margin-bottom:.45rem;
+}
+h3{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:var(--step-2);
+  line-height:1.24;
+  margin:2.4rem 0 .8rem;
+  max-width:var(--main);
+}
+.level2 > h2{border-top:1px solid var(--rule);padding-top:2.2rem;}
+
+/* ---------- text column by default ---------- */
+p,ul,ol,blockquote,.callout,pre,.table-wrap{max-width:var(--main);}
+p{margin:0 0 1.05rem;}
+ul,ol{margin:0 0 1.05rem;padding-left:1.35rem;}
+li{margin-bottom:.45rem;}
+li::marker{color:var(--accent);font-weight:600;}
+strong{font-weight:700;}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface);padding:.08em .3em;border-radius:2px;}
+pre{background:var(--surface);border-radius:3px;padding:.9rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;}
+pre code{background:none;padding:0;font-size:inherit;}
+
+.callout{background:var(--accent-wash);padding:1.1rem 1.3rem;border-radius:3px;margin:1.4rem 0;}
+.callout p:last-child{margin-bottom:0;}
+
+/* ---------- Tufte rows: text left, margin right ---------- */
+.row{
+  display:grid;
+  grid-template-columns:minmax(0,var(--main)) minmax(0,var(--side));
+  column-gap:var(--gap);
+  align-items:start;
+  margin:0 0 1rem;
+}
+.row > .main > :last-child{margin-bottom:0;}
+.row > .side{font-size:var(--step--1);line-height:1.5;color:var(--ink-mid);}
+.row > .side p{margin:0 0 .7rem;}
+
+/* a before/after pair stacked in the margin */
+.pair figure,.pair .figure{margin:0 0 1.4rem;}
+.tag{
+  display:inline-block;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:700;
+  padding:.18rem .5rem;
+  border-radius:2px;
+  margin:0 0 .45rem;
+}
+.tag.before{color:var(--ink-mid);background:var(--surface);}
+.tag.after{color:#fff;background:var(--accent);}
+.side img,.fullwidth img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;}
+
+/* margin notes (small asides) */
+.note{
+  border-left:2px solid var(--rule-strong);
+  padding-left:.8rem;
+}
+.note strong{color:var(--ink);}
+
+/* ---------- full width blocks ---------- */
+.fullwidth{max-width:var(--page);margin:1.2rem 0 1.6rem;}
+.fullwidth p,.fullwidth .table-wrap{max-width:none;}
+.fullwidth .pair-wide{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;}
+.fullwidth figure,.fullwidth .figure{margin:0 0 1rem;}
+.caption,figcaption{font-size:var(--step--1);color:var(--ink-soft);margin-top:.45rem;line-height:1.45;}
+
+/* ---------- tables ---------- */
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:1rem 0 1.6rem;}
+th,td{text-align:left;padding:.62rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+thead th{
+  font-size:.74rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--ink-soft);
+  border-bottom:1.5px solid var(--rule-strong);
+}
+tbody tr:last-child td{border-bottom:none;}
+td:first-child{font-weight:600;}
+.fullwidth table{font-size:.95rem;}
+
+/* ---------- code disclosure ---------- */
+details.code{max-width:var(--page);margin:.2rem 0 1.6rem;}
+details.code > summary{
+  cursor:pointer;
+  display:inline-block;
+  font-size:var(--step--1);
+  font-weight:600;
+  color:var(--ink-mid);
+  border:1px solid var(--rule-strong);
+  border-radius:2px;
+  padding:.3rem .7rem;
+  list-style:none;
+}
+details.code > summary::-webkit-details-marker{display:none;}
+details.code > summary::before{content:"\25B8  ";color:var(--accent);}
+details.code[open] > summary::before{content:"\25BE  ";}
+details.code > summary:hover{color:var(--accent-ink);border-color:var(--accent);}
+details.code pre{max-width:none;margin-top:.7rem;}
+
+/* ---------- checklist ---------- */
+.checklist ul{list-style:none;padding-left:0;}
+.checklist li{padding-left:1.7rem;position:relative;}
+.checklist li::before{
+  content:"";position:absolute;left:0;top:.32rem;
+  width:.95rem;height:.95rem;border:1.5px solid var(--rule-strong);border-radius:2px;
+}
+.checklist h4{
+  font-family:var(--font-body);font-size:var(--step--1);letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;color:var(--accent-ink);margin:1.4rem 0 .6rem;
+}
+
+/* ---------- gallery ---------- */
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;}
+.gallery figure{margin:0;}
+
+/* ---------- references ---------- */
+.refs p{padding-left:1.6rem;text-indent:-1.6rem;margin-bottom:.7rem;font-size:.97rem;}
+.refs h4{
+  font-family:var(--font-body);font-size:var(--step--1);letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;color:var(--ink-soft);margin:1.8rem 0 .8rem;
+}
+
+footer{
+  margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);
+  font-size:var(--step--1);color:var(--ink-soft);
+}
+
+/* ---------- narrow screens: one column ---------- */
+@media (max-width:1080px){
+  .row{grid-template-columns:minmax(0,1fr);}
+  .row > .side{margin-top:1rem;max-width:var(--main);}
+}
+@media (max-width:640px){
+  :root{--step-4:2.1rem;--step-3:1.65rem;--step-2:1.3rem;}
+  body,.wrap,.main-container{padding:0 1.1rem 3.5rem;}
+  .fullwidth .pair-wide,.gallery{grid-template-columns:1fr;}
+}
+@media print{
+  details.code{display:none;}
+  .jump{display:none;}
+}

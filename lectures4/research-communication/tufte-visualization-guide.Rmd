@@ -1,0 +1,792 @@
+---
+pagetitle: "Applying Tufte's Principles to Your Graphics"
+output:
+  html_document:
+    theme: null
+    highlight: tango
+    mathjax: null
+    self_contained: true
+    css: tufte-guide.css
+    includes:
+      in_header: ['../../_includes/google-analytics.html', 'tufte-head.html']
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE, message = FALSE, warning = FALSE,
+  dpi = 160, fig.align = "left", out.width = "100%"
+)
+
+# Figure sizes for the two layouts:
+#   margin  = a small chart in the right-hand column, next to the text
+#   full    = a large chart across the whole page
+fig_margin <- list(fig.width = 5.4, fig.height = 3.7)
+fig_full   <- list(fig.width = 10,  fig.height = 5.2)
+knitr::opts_template$set(margin = fig_margin, full = fig_full)
+```
+
+```{r packages}
+library(ggplot2)   # charts
+library(dplyr)     # data wrangling
+library(forcats)   # reordering categories
+library(scales)    # axis labels (dollars, percents)
+library(ggrepel)   # labels that don't overlap
+
+# Colors used in the "after" charts: one accent, one secondary, and grays
+accent    <- "#b03a1a"   # the thing we want the reader to see
+secondary <- "#1f6f8b"   # a second highlight, used sparingly
+muted     <- "grey75"    # everything else
+
+# A clean theme we reuse in every "after" chart
+theme_clean <- function(base_size = 13) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      panel.grid.minor      = element_blank(),
+      panel.grid.major.x    = element_blank(),
+      panel.grid.major.y    = element_line(color = "grey92"),
+      plot.title            = element_text(face = "bold", size = rel(1.1)),
+      plot.title.position   = "plot",
+      plot.subtitle         = element_text(color = "grey35", margin = margin(b = 10)),
+      plot.caption          = element_text(color = "grey45", hjust = 0, size = rel(0.75)),
+      plot.caption.position = "plot",
+      axis.title            = element_text(color = "grey35"),
+      axis.text             = element_text(color = "grey35")
+    )
+}
+```
+
+<header class="masthead">
+<p class="eyebrow"><a href="../../index.html#research-communication">Unit 27 &middot; Research Communication</a></p>
+<h1>Applying Tufte's Principles to Your Graphics</h1>
+<p class="dek">A before-and-after guide to clean, honest charts, with a section on adding narrative so a reader gets the point without reading a paragraph first.</p>
+<nav class="jump">
+<a href="#why">Why this guide</a>
+<a href="#ex1">1 &middot; Data-ink</a>
+<a href="#ex2">2 &middot; Integrity</a>
+<a href="#ex3">3 &middot; Gray first</a>
+<a href="#ex4">4 &middot; Small multiples</a>
+<a href="#narrative">Narrative</a>
+<a href="#ex5">5 &middot; Layers</a>
+<a href="#checklist">Checklist</a>
+<a href="#gallery">R Graph Gallery</a>
+<a href="#references">References</a>
+</nav>
+</header>
+
+## Why this guide {#why}
+
+:::: {.row}
+::: {.main}
+A chart is an argument. It should let a reader reach the right conclusion with as little effort as possible, and it should never mislead. Edward Tufte's *The Visual Display of Quantitative Information* turned that idea into a handful of principles that still hold up. This guide shows each one with a **before** chart (what R or Excel gives you by default, or a common mistake) and an **after** chart (the same data with the principle applied). Then it covers the step that turns a clean chart into a persuasive one: **adding narrative**.
+
+Every example uses data that ships with `ggplot2`, so you can run the code yourself. Click **Show the code** under any example to see how the charts were made.
+:::
+::: {.side}
+::: {.note}
+**About this layout.** The page borrows Tufte's own book design: text in a narrow column on the left and small charts and notes in the margin beside the text that discusses them, so the reader never has to flip back and forth. Charts that need room run the full width of the page.
+:::
+:::
+::::
+
+::: {.fullwidth}
+| Principle | The short version | Example |
+|-----------|-------------------|---------|
+| **Maximize the data-ink ratio** | Most of the ink should show data. Erase gridlines, borders, legends, and decoration that carry no information. | 1 |
+| **Graphical integrity** | The size of an effect in the chart should match its size in the data. Bars start at zero. | 2 |
+| **Gray first, then highlight** | Start with everything in gray and add color only where it carries meaning. | 3 |
+| **Small multiples** | When one panel is too crowded, split it into many small panels on the same scale. | 4 |
+| **Direct labels** | Label lines, bars, and points where they are, instead of making the reader match colors to a legend. | 1, 3 |
+| **Narrative** | Tell the reader what to see: a headline that states the finding, context, and a few annotations. | 5 |
+:::
+
+<div class="callout">
+The [Data Visualization Principles](https://data.poverty-action.org/data-science/data-visualization/communicating/data-visualization-principles.html) page from Innovations for Poverty Action is a good companion reading. Its workflow fits on one line: **define the single point, choose a form that shows it, remove everything that carries no information, use one cue to guide the eye, and check that axes and colors are honest.**
+</div>
+
+## [Example 1]{.num} Maximize the data-ink ratio {#ex1}
+
+:::: {.row}
+::: {.main}
+Tufte's **data-ink ratio** is the share of a chart's ink that represents data. Everything else, from background shading to a legend that repeats the axis labels, competes for the reader's attention and gives nothing back. Tufte called it *chartjunk*.
+
+**The data:** average highway fuel economy for seven vehicle classes.
+
+**What is wrong with the before chart:**
+
+- **A rainbow of colors that encodes nothing.** The colors repeat the information on the x-axis, so the legend is pure redundancy.
+- **Alphabetical order.** The reader has to scan back and forth to find the highest and lowest bars.
+- **Labels with five decimal places.** No one needs to know that pickups average 16.87879 mpg.
+- **Raw variable names** (`hwy`, `class`, `2seater`) instead of words a reader understands.
+- **A title that names the topic instead of stating a finding.**
+
+**What changed in the after chart:**
+
+- **One color for the story, gray for the rest.** The two highlighted bars are the comparison the title makes.
+- **Sorted bars, horizontal layout.** The ranking is visible at a glance, and long category names fit without tilting.
+- **Values printed on the bars, rounded.** With labels on the bars, the x-axis, its gridlines, and its tick labels are redundant, so they are gone.
+- **A headline that states the finding.** The reader knows what to look for before looking.
+:::
+::: {.side .pair}
+[Before]{.tag .before}
+
+```{r ex1-before, opts.label = "margin"}
+mpg_class <- mpg %>%
+  group_by(class) %>%
+  summarise(hwy = mean(hwy))
+
+ggplot(mpg_class, aes(x = class, y = hwy, fill = class)) +
+  geom_col(color = "black") +
+  geom_text(aes(label = hwy), vjust = -0.5, size = 2.6) +
+  labs(title = "hwy by class")
+```
+
+[After]{.tag .after}
+
+```{r ex1-after, opts.label = "margin"}
+mpg_class <- mpg_class %>%
+  mutate(
+    class = recode(class,
+      "2seater" = "Two-seater", "compact" = "Compact", "midsize" = "Midsize",
+      "minivan" = "Minivan", "pickup" = "Pickup", "subcompact" = "Subcompact",
+      "suv" = "SUV"),
+    class = fct_reorder(class, hwy),               # sort bars by value
+    highlight = class %in% c("Pickup", "SUV")      # the bars the story is about
+  )
+
+ggplot(mpg_class, aes(x = hwy, y = class, fill = highlight)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = round(hwy)), hjust = 1.4, color = "white", fontface = "bold") +
+  scale_fill_manual(values = c(`FALSE` = muted, `TRUE` = accent), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.02))) +
+  labs(
+    title    = "Pickups and SUVs get about 10 fewer miles\nper gallon than small cars",
+    subtitle = "Average highway fuel economy by vehicle class, miles per gallon",
+    caption  = "Data: EPA fuel economy data, 1999 and 2008 (ggplot2::mpg).",
+    x = NULL, y = NULL
+  ) +
+  theme_clean(base_size = 11) +
+  theme(axis.text.x = element_blank(), panel.grid.major.y = element_blank())
+```
+:::
+::::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r ex1-code, ref.label = c("packages", "ex1-before", "ex1-after"), eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## [Example 2]{.num} Graphical integrity (don't exaggerate) {#ex2}
+
+```{r ex2-data}
+mpg_year <- mpg %>%
+  group_by(year) %>%
+  summarise(hwy = mean(hwy)) %>%
+  mutate(year = factor(year))
+
+# How big is the change in the data?
+change_data <- mpg_year$hwy[2] / mpg_year$hwy[1] - 1
+
+# How big does it look if the axis starts at 23.4?
+change_shown <- (mpg_year$hwy[2] - 23.4) / (mpg_year$hwy[1] - 23.4) - 1
+```
+
+:::: {.row}
+::: {.main}
+Tufte's **lie factor** compares the size of an effect shown in a chart with the size of the effect in the data:
+
+<div class="callout">
+**Lie factor** = (size of the effect shown in the graphic) / (size of the effect in the data). A lie factor of 1 is honest.
+</div>
+
+The most common way to inflate it is a **truncated axis**: a bar chart whose y-axis does not start at zero.
+
+**The data:** average highway fuel economy of 1999 and 2008 models, `r round(mpg_year$hwy[1], 2)` and `r round(mpg_year$hwy[2], 2)` miles per gallon.
+
+**Before.** The 2008 bar looks about twice as tall as the 1999 bar. In the data, average fuel economy rose by `r percent(change_data, accuracy = 0.01)`. In the chart, the bar grew by `r percent(change_shown, accuracy = 1)`. That is a lie factor of about **`r comma(change_shown / change_data)`**.
+
+**After.** Bars encode values by **length**, so they must start at zero. If a small difference really matters, don't stretch the axis. Plot the difference itself, or use a dot plot or line chart, which encode values by **position** and can use a narrower range (say so in the axis label or subtitle when you do).
+:::
+::: {.side .pair}
+[Before]{.tag .before}
+
+```{r ex2-before, opts.label = "margin", fig.height = 3.3}
+ggplot(mpg_year, aes(x = year, y = hwy, fill = year)) +
+  geom_col() +
+  coord_cartesian(ylim = c(23.4, 23.46)) +
+  labs(title = "2008 models are far more fuel efficient!")
+```
+
+[After]{.tag .after}
+
+```{r ex2-after, opts.label = "margin", fig.height = 3.3}
+ggplot(mpg_year, aes(x = year, y = hwy)) +
+  geom_col(width = 0.55, fill = muted) +
+  geom_text(aes(label = paste(round(hwy, 1), "mpg")), vjust = -0.6, color = "grey25") +
+  scale_y_continuous(limits = c(0, 27), expand = expansion(mult = c(0, 0))) +
+  labs(
+    title    = "Average highway fuel economy did not change\nbetween 1999 and 2008",
+    subtitle = "Average highway miles per gallon, by model year",
+    caption  = "Data: ggplot2::mpg.",
+    x = NULL, y = NULL
+  ) +
+  theme_clean(base_size = 11) +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+```
+:::
+::::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r ex2-code, ref.label = c("ex2-data", "ex2-before", "ex2-after"), eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## [Example 3]{.num} Gray first, then highlight {#ex3}
+
+```{r ex3-data}
+cities <- c("Houston", "Dallas", "Austin", "San Antonio",
+            "Fort Worth", "El Paso", "Corpus Christi", "Lubbock")
+
+tx <- txhousing %>%
+  filter(city %in% cities, year <= 2014) %>%
+  group_by(city, year) %>%
+  summarise(price = median(median, na.rm = TRUE), .groups = "drop")
+```
+
+:::: {.row}
+::: {.main}
+When a chart has many lines, the default palette gives each one its own bright color and a legend. The result is a "spaghetti plot": every line competes for attention, and the reader spends their time matching colors to names.
+
+**The data:** median home sale prices in eight Texas cities, 2000 to 2014.
+
+The before chart is small enough to sit in the margin, because there is nothing in it worth looking at closely. The after chart needs the full width of the page so the direct labels have room.
+:::
+::: {.side .pair}
+[Before]{.tag .before}
+
+```{r ex3-before, opts.label = "margin"}
+ggplot(tx, aes(x = year, y = price, color = city)) +
+  geom_line()
+```
+:::
+::::
+
+::: {.fullwidth}
+[After]{.tag .after}
+
+```{r ex3-after, opts.label = "full", fig.height = 5.4}
+tx <- tx %>%
+  mutate(group = case_when(
+    city == "Corpus Christi" ~ "fastest",
+    city == "Austin"         ~ "highest",
+    TRUE                     ~ "other"
+  ))
+
+line_colors <- c(fastest = accent, highest = secondary, other = muted)
+
+ggplot(tx, aes(x = year, y = price, group = city, color = group)) +
+  # draw the gray lines first so the highlighted lines sit on top
+  geom_line(data = filter(tx, group == "other"), linewidth = 0.7) +
+  geom_line(data = filter(tx, group != "other"), linewidth = 1.4) +
+  # label each line at its right end instead of using a legend
+  geom_text_repel(
+    data = filter(tx, year == 2014),
+    aes(label = city),
+    hjust = 0, nudge_x = 0.4, direction = "y", segment.color = NA,
+    size = 3.6, show.legend = FALSE
+  ) +
+  scale_color_manual(values = line_colors, guide = "none") +
+  scale_y_continuous(labels = dollar) +
+  scale_x_continuous(breaks = seq(2000, 2014, 2), expand = expansion(add = c(0.3, 3))) +
+  labs(
+    title    = "Corpus Christi home prices nearly doubled; Austin stayed the most expensive",
+    subtitle = "Median home sale price, eight Texas cities, 2000-2014",
+    caption  = "Data: Texas A&M Real Estate Center (ggplot2::txhousing). Annual value is the median of the monthly medians.",
+    x = NULL, y = NULL
+  ) +
+  theme_clean()
+```
+:::
+
+:::: {.row}
+::: {.main}
+**What changed:**
+
+- **Six lines are gray.** They are still there for context, but they no longer compete for attention.
+- **Two lines carry color, and the title names both.** The color tells the reader where to look, and the title tells them why.
+- **Direct labels replace the legend.** The reader never has to look away from the data.
+:::
+::::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r ex3-code, ref.label = c("ex3-data", "ex3-before", "ex3-after"), eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## [Example 4]{.num} Small multiples {#ex4}
+
+:::: {.row}
+::: {.main}
+Sometimes no amount of color fixes an overplotted chart. Tufte's answer is **small multiples**: a grid of small charts that share the same axes, so the eye can compare panels directly. A useful trick is to draw **all** the data in light gray in every panel, and the panel's own group on top in color. Each panel then shows how one group compares to the whole.
+
+**The data:** engine size and highway fuel economy for 234 cars.
+
+The single scatterplot hides the pattern under seven overlapping colors. The small multiples show it in one pass: every class slopes down, and pickups and SUVs sit together in the lower right.
+:::
+::: {.side .pair}
+[Before]{.tag .before}
+
+```{r ex4-before, opts.label = "margin"}
+ggplot(mpg, aes(x = displ, y = hwy, color = class)) +
+  geom_point()
+```
+:::
+::::
+
+::: {.fullwidth}
+[After]{.tag .after}
+
+```{r ex4-after, opts.label = "full", fig.height = 5.6}
+mpg_lab <- mpg %>%
+  mutate(class = recode(class,
+    "2seater" = "Two-seater", "compact" = "Compact", "midsize" = "Midsize",
+    "minivan" = "Minivan", "pickup" = "Pickup", "subcompact" = "Subcompact",
+    "suv" = "SUV"))
+
+ggplot(mpg_lab, aes(x = displ, y = hwy)) +
+  # every car, in gray, in every panel (drop `class` so it isn't split by facet)
+  geom_point(data = select(mpg_lab, -class), color = "grey88", size = 1.3) +
+  # this panel's class, in color
+  geom_point(color = accent, size = 1.6, alpha = 0.8) +
+  facet_wrap(~ class, nrow = 2) +
+  labs(
+    title    = "Bigger engines mean lower mileage, and pickups and SUVs have the biggest engines",
+    subtitle = "Highway miles per gallon by engine size (liters); gray points show all 234 cars",
+    caption  = "Data: ggplot2::mpg.",
+    x = "Engine size (liters)", y = "Highway mpg"
+  ) +
+  theme_clean(base_size = 12) +
+  theme(
+    strip.text       = element_text(face = "bold", hjust = 0),
+    panel.grid.major = element_line(color = "grey94"),
+    panel.spacing    = unit(1, "lines")
+  )
+```
+:::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r ex4-code, ref.label = c("ex4-before", "ex4-after"), eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## Adding narrative to a graphic {#narrative}
+
+:::: {.row}
+::: {.main}
+A clean chart shows the data. A chart with **narrative** also tells the reader what the data mean. A good rule of thumb: **someone should be able to look at your graphic and understand the story without reading a paragraph that explains what they are looking at.** The chart does the heavy lifting, and a few well-placed words point the reader toward the right interpretation.
+
+Text on a chart is not decoration. It does three jobs:
+
+1. **Orient:** what is being measured, in what units, for whom, and when.
+2. **Direct attention:** which part of the chart matters, and which comparison to make.
+3. **Guide interpretation:** what the pattern means, and what it does *not* mean (a caveat, an alternative explanation, a change in how data were collected).
+:::
+::: {.side}
+::: {.note}
+**See it done step by step.** The *Iterative Design of Data Visualizations* slides in this unit follow one figure from a first draft to a finished graphic, with a note on each slide saying what still is not working and the prompt that produced the next version.
+:::
+:::
+::::
+
+### The narrative toolkit
+
+::: {.fullwidth}
+| Tool | What it does | How to do it in `ggplot2` |
+|------|-------------|---------------------------|
+| **Headline that states the finding** | Replaces a topic label ("Unemployment, 1967-2015") with a sentence that makes a claim ("Job searches doubled in length after 2008"). The reader knows what to look for before looking. | `labs(title = ...)` |
+| **Subtitle that orients** | Says exactly what is measured, in what units, and for which cases. | `labs(subtitle = ...)` |
+| **A text block in empty space** | Two or three sentences placed inside the plot, where there are no data, to explain the pattern or give background. | `annotate("text", ...)` with `hjust = 0` |
+| **Colored words as a legend** | Color a key phrase in the title or text block to match the data it describes. The text then works as the legend. | `ggtext::element_markdown()` with `<span style='color:red'>` |
+| **Direct labels** | Names written on the lines, bands, or bars themselves. | `geom_text()`, `ggrepel::geom_text_repel()` |
+| **Callouts with leader lines** | A short note connected by a line to one point or event: a peak, an outlier, a policy change. | `annotate("segment", ...)` + `annotate("text", ...)` |
+| **Reference lines and shaded regions** | Context the reader needs to judge the data: a long-run average, a target, a recession, the years a policy was in effect. | `geom_hline()`, `geom_vline()`, `annotate("rect", ...)` |
+| **Gray plus one accent** | Everything in gray except the part of the data the story is about. | `scale_color_manual()` |
+| **Source and notes** | Where the data came from and any caveat about how to read them. | `labs(caption = ...)` |
+:::
+
+Use these sparingly. Three or four annotations are usually enough. If a chart needs ten, it probably needs to be split into two charts.
+
+### Two examples from the wild
+
+:::: {.row}
+::: {.main}
+**An annotated streamgraph of asylum applications.** In the chart below, a sentence placed in the empty upper-left corner tells the reader what story to follow (people fleeing gang violence in Central America). Each band is labeled directly (*El Salvador*, *Honduras*, *Venezuela*), so there is no legend. A light gray shaded background on the right marks a separate period, which invites the reader to compare before and after.
+:::
+::::
+
+<!-- Add a source citation for this image. -->
+::: {.fullwidth}
+```{r ex-streamgraph}
+knitr::include_graphics("images/annotated-streamgraph-asylum.png")
+```
+:::
+
+:::: {.row}
+::: {.main}
+**"Horror Legends" by Nicola Rennie** ([code and image on GitHub](https://github.com/nrennie/tidytuesday/tree/main/2023/2023-10-31), made for TidyTuesday in October 2023 with data from Snopes.com). A streamgraph of horror stories fact-checked by Snopes from 1997 to 2023 uses almost every tool in the table:
+
+- **A subtitle that states the findings.** It reports how many of the stories were rated true and lists the most frequent words in the claims.
+- **Colored words as a legend.** The phrase *women and children* is printed in red, the same red used for those bands in the chart. No separate legend is needed.
+- **Gray plus one accent.** All other bands are shades of gray.
+- **Callouts with leader lines.** Four story summaries, each connected by a thin vertical line to the year it appeared, turn the streams into individual stories.
+- **Minimal reference marks.** Dashed vertical lines mark every five years, and there is no y-axis at all, because the exact counts are not the point.
+
+Both charts keep the data at the center and use text to answer the reader's first question: *what am I looking at, and why does it matter?*
+:::
+::::
+
+## [Example 5]{.num} Building narrative in layers {#ex5}
+
+```{r ex5-data}
+recessions <- data.frame(   # NBER business cycle dates
+  start = as.Date(c("1969-12-01", "1973-11-01", "1980-01-01", "1981-07-01",
+                    "1990-07-01", "2001-03-01", "2007-12-01")),
+  end   = as.Date(c("1970-11-01", "1975-03-01", "1980-07-01", "1982-11-01",
+                    "1991-03-01", "2001-11-01", "2009-06-01"))
+)
+
+pre_2008_median <- median(economics$uempmed[economics$date < as.Date("2008-01-01")])
+peak     <- economics %>% slice_max(uempmed, n = 1)
+old_peak <- economics %>% filter(date < as.Date("2008-01-01")) %>% slice_max(uempmed, n = 1)
+```
+
+:::: {.row}
+::: {.main}
+This example builds one chart in four steps, adding one kind of narrative at a time.
+
+**The data:** the median number of weeks that unemployed people in the United States had been out of work, monthly from 1967 to 2015 (`ggplot2::economics`).
+
+**Step 1: the default.** Accurate, but the reader does not know what `uempmed` is, which part of the line matters, or why.
+:::
+::: {.side .pair}
+[Step 1]{.tag .before}
+
+```{r ex5-step1, opts.label = "margin", fig.height = 3}
+ggplot(economics, aes(x = date, y = uempmed)) +
+  geom_line()
+```
+:::
+::::
+
+### Step 2: Clean it up and write a headline
+
+::: {.fullwidth}
+```{r ex5-step2, opts.label = "full", fig.height = 4.6}
+p2 <- ggplot(economics, aes(x = date, y = uempmed)) +
+  geom_line(color = "grey30", linewidth = 0.6) +
+  scale_y_continuous(labels = function(x) paste(x, "wks"), limits = c(0, 27)) +
+  labs(
+    title    = "After the Great Recession, job searches lasted twice as long as ever before",
+    subtitle = "Median number of weeks that unemployed people had been out of work, United States",
+    caption  = "Data: U.S. Bureau of Labor Statistics via FRED (ggplot2::economics).",
+    x = NULL, y = NULL
+  ) +
+  theme_clean()
+
+p2
+```
+:::
+
+The headline now makes a claim, and the subtitle explains the measure. But the reader still has to find the evidence for the claim on their own.
+
+### Step 3: Add context
+
+::: {.fullwidth}
+```{r ex5-step3, opts.label = "full", fig.height = 4.6}
+p3 <- ggplot(economics, aes(x = date, y = uempmed)) +
+  # recessions, drawn first so they sit behind the line
+  geom_rect(
+    data = recessions, inherit.aes = FALSE,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+    fill = "grey90"
+  ) +
+  # long-run reference line
+  geom_hline(yintercept = pre_2008_median, linetype = "dashed", color = "grey50") +
+  annotate("text", x = max(economics$date), y = pre_2008_median - 1,
+           label = paste0("1967-2007 median: ", pre_2008_median, " weeks"),
+           hjust = 1, size = 3.5, color = "grey40") +
+  annotate("text", x = as.Date("1974-06-01"), y = 26,
+           label = "Recessions", size = 3.5, color = "grey55", fontface = "italic") +
+  geom_line(color = "grey30", linewidth = 0.6) +
+  scale_y_continuous(labels = function(x) paste(x, "wks"), limits = c(0, 27)) +
+  labs(
+    title    = "After the Great Recession, job searches lasted twice as long as ever before",
+    subtitle = "Median number of weeks that unemployed people had been out of work, United States",
+    caption  = "Data: U.S. Bureau of Labor Statistics via FRED (ggplot2::economics). Shaded areas are recessions (NBER).",
+    x = NULL, y = NULL
+  ) +
+  theme_clean()
+
+p3
+```
+:::
+
+The shaded recessions show that search times rise in every downturn, and the dashed line shows what a "normal" month looks like. Now the reader can see that 2008 was different from earlier recessions, not just bigger.
+
+### Step 4: Annotate the evidence
+
+::: {.fullwidth}
+```{r ex5-step4, opts.label = "full", fig.height = 5}
+p3 +
+  # the line itself: highlight the period the story is about
+  geom_line(data = filter(economics, date >= as.Date("2007-12-01")),
+            color = accent, linewidth = 0.9) +
+  # callout: the all-time peak
+  geom_point(data = peak, color = accent, size = 2.5) +
+  annotate("text", x = peak$date - 300, y = peak$uempmed + 0.6,
+           label = paste0(format(peak$date, "%B %Y"), ": ", peak$uempmed, " weeks"),
+           hjust = 1, size = 3.6, fontface = "bold", color = accent) +
+  # callout: the previous record
+  geom_point(data = old_peak, color = "grey30", size = 2) +
+  annotate("segment", x = old_peak$date, xend = old_peak$date,
+           y = old_peak$uempmed + 0.5, yend = 14.6, color = "grey50", linewidth = 0.3) +
+  annotate("text", x = old_peak$date, y = 15.5,
+           label = paste0("Previous record: ", old_peak$uempmed, " weeks\n(",
+                          format(old_peak$date, "%B %Y"), ")"),
+           hjust = 0.5, size = 3.4, color = "grey30", lineheight = 0.9) +
+  # a text block in empty space to guide interpretation
+  annotate("text", x = as.Date("1985-01-01"), y = 23.6, hjust = 0, vjust = 1,
+           size = 3.5, color = "grey25", lineheight = 1,
+           label = paste(
+             "In June 2010, half of all unemployed\n",
+             "people had been looking for work for\n",
+             "about six months or longer. Long spells\n",
+             "out of work make it harder to get hired.", sep = ""))
+```
+:::
+
+:::: {.row}
+::: {.main}
+The finished chart answers the reader's questions in the order they ask them: *What is this?* (subtitle), *What's the point?* (headline), *Compared to what?* (recessions and the long-run median), *Where's the evidence?* (the highlighted line and two callouts), and *Why does it matter?* (the text block).
+:::
+::: {.side}
+::: {.note}
+**Don't over-claim.** Annotation is where you are most likely to say more than the data show. The text block says what the chart shows and adds one well-established fact. It does not claim that the recession *caused* every week of the longer searches. Write annotations you could defend if a reader asked, "How do you know?"
+:::
+:::
+::::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r ex5-code, ref.label = c("ex5-data", "ex5-step1", "ex5-step2", "ex5-step3", "ex5-step4"), eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## Checklist before you submit a chart {#checklist}
+
+:::: {.row .checklist}
+::: {.main}
+#### Data-ink
+
+- No background shading, heavy borders, or gridlines darker than needed
+- No legend if direct labels can do the job
+- Numbers rounded to the precision the reader needs
+- Categories sorted in a meaningful order (by value, or by a natural order like time)
+
+#### Integrity
+
+- Bar charts start at zero
+- Axes are labeled with units; any non-zero baseline or log scale is stated
+- Color schemes match the data: distinct hues for categories, one hue light-to-dark for low-to-high values
+- The chart still works for a reader with color-blindness or in grayscale (avoid red vs. green as the only difference)
+
+#### Narrative
+
+- The title states the finding, not just the topic
+- The subtitle says what is measured, in what units, and for which cases
+- One accent color directs attention; everything else is gray
+- Two to four annotations point to the evidence (a peak, an outlier, an event)
+- Context is shown where it helps: a reference line, a shaded period, a benchmark
+- The caption gives the data source and any caveat
+- **The test:** someone who has never seen your data can state the main point after ten seconds
+:::
+::::
+
+## The R Graph Gallery {#gallery}
+
+```{r gallery-pngs, include = FALSE}
+# Two charts in the style of the R Graph Gallery, saved as PNG files so they
+# can be reused in slides and reports.
+
+# 1. Lollipop chart: a lighter alternative to a bar chart with many categories
+mpg_make <- mpg %>%
+  group_by(manufacturer) %>%
+  summarise(hwy = mean(hwy)) %>%
+  mutate(
+    manufacturer = tools::toTitleCase(manufacturer),
+    manufacturer = fct_reorder(manufacturer, hwy),
+    highlight    = manufacturer %in% c("Honda", "Volkswagen")
+  )
+
+p_lollipop <- ggplot(mpg_make, aes(x = hwy, y = manufacturer, color = highlight)) +
+  geom_segment(aes(x = 0, xend = hwy, yend = manufacturer), color = "grey80", linewidth = 0.9) +
+  geom_point(size = 3.4) +
+  geom_text(aes(label = round(hwy)), hjust = -0.9, size = 3.4, color = "grey35") +
+  scale_color_manual(values = c(`FALSE` = "grey55", `TRUE` = accent), guide = "none") +
+  scale_x_continuous(limits = c(0, 36), expand = expansion(mult = c(0, 0))) +
+  labs(
+    title    = "Honda and Volkswagen lead on highway mileage",
+    subtitle = "Average highway miles per gallon by manufacturer",
+    caption  = "Data: ggplot2::mpg. Chart form: r-graph-gallery.com/lollipop-plot.html",
+    x = NULL, y = NULL
+  ) +
+  theme_clean(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), axis.text.x = element_blank())
+
+ggsave("images/gallery-lollipop.png", p_lollipop, width = 6.5, height = 6, dpi = 160, bg = "white")
+
+# 2. Dumbbell chart: change between two points in time for each group
+tx_db <- txhousing %>%
+  filter(city %in% cities, year %in% c(2000, 2014)) %>%
+  group_by(city, year) %>%
+  summarise(price = median(median, na.rm = TRUE), .groups = "drop") %>%
+  tidyr::pivot_wider(names_from = year, values_from = price, names_prefix = "y") %>%
+  mutate(city = fct_reorder(city, y2014))
+
+p_dumbbell <- ggplot(tx_db, aes(y = city)) +
+  geom_segment(aes(x = y2000, xend = y2014, yend = city), color = "grey80", linewidth = 1.6) +
+  geom_point(aes(x = y2000), color = muted, size = 3.6) +
+  geom_point(aes(x = y2014), color = accent, size = 3.6) +
+  # label the two years once, on the top row, instead of using a legend
+  geom_text(data = filter(tx_db, city == levels(tx_db$city)[nlevels(tx_db$city)]),
+            aes(x = y2000, label = "2000"), vjust = -1.2, color = "grey45", size = 3.6) +
+  geom_text(data = filter(tx_db, city == levels(tx_db$city)[nlevels(tx_db$city)]),
+            aes(x = y2014, label = "2014"), vjust = -1.2, color = accent, size = 3.6,
+            fontface = "bold") +
+  scale_x_continuous(labels = dollar, limits = c(50000, 260000)) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.2))) +
+  labs(
+    title    = "Every city got more expensive, but by very different amounts",
+    subtitle = "Median home sale price in 2000 and 2014, eight Texas cities",
+    caption  = "Data: ggplot2::txhousing. Chart form: r-graph-gallery.com/web-extended-dumbbell-plot-ggplot2.html",
+    x = NULL, y = NULL
+  ) +
+  theme_clean(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.major.x = element_line(color = "grey92"))
+
+ggsave("images/gallery-dumbbell.png", p_dumbbell, width = 6.5, height = 6, dpi = 160, bg = "white")
+```
+
+:::: {.row}
+::: {.main}
+**[The R Graph Gallery](https://r-graph-gallery.com/)** (Yan Holtz) is the best place to start when you know what you want to show but not which chart to use or how to build it in R. It collects several hundred charts organized by type (distribution, correlation, ranking, part of a whole, evolution over time, maps, flows), and every chart comes with the R code that made it, most of it in `ggplot2`.
+
+Ways to use it:
+
+- **Pick a form.** Browse the chart types to find one that fits your comparison. The companion site [From Data to Viz](https://www.data-to-viz.com/) walks you to a chart type from the kind of data you have, and warns about the common mistakes with each one.
+- **Borrow the code.** Copy the example, swap in your own data frame and variable names, and you have a working first draft.
+- **Study the "best of" section.** The [best R charts](https://r-graph-gallery.com/best-r-chart-examples.html) are polished, annotated graphics that use the narrative tools above, with complete code.
+
+The two charts below are built in the gallery's style with data used earlier in this guide. Both are saved as PNG files, so you can drop them into slides or a report.
+:::
+::: {.side}
+::: {.note}
+**Lollipop charts** ([gallery page](https://r-graph-gallery.com/lollipop-plot.html)) replace heavy bars with a thin line and a dot. They keep the ranking and cut most of the ink, which helps when there are many categories.
+
+**Dumbbell charts** ([gallery page](https://r-graph-gallery.com/web-extended-dumbbell-plot-ggplot2.html)) show the change between two points in time for each group: the length of each bar is the size of the change.
+:::
+:::
+::::
+
+::: {.fullwidth}
+:::: {.gallery}
+<figure>
+<img src="images/gallery-lollipop.png" alt="Lollipop chart of average highway miles per gallon for 15 manufacturers, with Honda and Volkswagen highlighted.">
+<figcaption>**Lollipop chart.** Fifteen manufacturers ranked, with one accent color for the two the title is about.</figcaption>
+</figure>
+<figure>
+<img src="images/gallery-dumbbell.png" alt="Dumbbell chart of median home sale prices in 2000 and 2014 for eight Texas cities.">
+<figcaption>**Dumbbell chart.** Two years per city, labeled once at the top instead of with a legend.</figcaption>
+</figure>
+::::
+:::
+
+<details class="code"><summary>Show the code</summary>
+
+```{r gallery-code, ref.label = "gallery-pngs", eval = FALSE, echo = TRUE}
+```
+
+</details>
+
+## References and resources {#references}
+
+::: {.refs}
+#### Edward Tufte's books
+
+Tufte, E. R. (1974). *Data Analysis for Politics and Policy*. Prentice-Hall. Ch. 4, *Multiple Regression*, is a reading in Unit 6.
+
+Tufte, E. R. (1990). *Envisioning Information*. Graphics Press.
+
+Tufte, E. R. (1997). *Visual Explanations: Images and Quantities, Evidence and Narrative*. Graphics Press.
+
+Tufte, E. R. (2001). *The Visual Display of Quantitative Information* (2nd ed.). Graphics Press. (First edition published 1983.) The source of the data-ink ratio, chartjunk, the lie factor, and small multiples.
+
+Tufte, E. R. (2006). *Beautiful Evidence*. Graphics Press. Introduces sparklines.
+
+Tufte, E. R. (2006). *The Cognitive Style of PowerPoint: Pitching Out Corrupts Within* (2nd ed.). Graphics Press.
+
+Tufte, E. R. (2020). *Seeing with Fresh Eyes: Meaning, Space, Data, Truth*. Graphics Press.
+
+#### Other books and articles
+
+Cairo, A. (2019). *How Charts Lie: Getting Smarter about Visual Information*. W. W. Norton.
+
+Healy, K. (2018). *Data Visualization: A Practical Introduction*. Princeton University Press. Free online at <https://socviz.co/>
+
+Knaflic, C. N. (2015). *Storytelling with Data: A Data Visualization Guide for Business Professionals*. Wiley.
+
+Rennie, N. (2023). *Horror Legends* (TidyTuesday). <https://github.com/nrennie/tidytuesday/tree/main/2023/2023-10-31>
+
+Schwabish, J. A. (2014). An economist's guide to visualizing data. *Journal of Economic Perspectives, 28*(1), 209-234.
+
+Schwabish, J. A. (2021). *Better Data Visualizations: A Guide for Scholars, Researchers, and Wonks*. Columbia University Press.
+
+Wickham, H. (2010). A layered grammar of graphics. *Journal of Computational and Graphical Statistics, 19*(1), 3-28.
+
+Wickham, H., Navarro, D., & Pedersen, T. L. *ggplot2: Elegant Graphics for Data Analysis* (3rd ed.). Free online at <https://ggplot2-book.org/>
+
+Wilke, C. O. (2019). *Fundamentals of Data Visualization*. O'Reilly. Free online at <https://clauswilke.com/dataviz/>
+
+#### Websites
+
+Edward Tufte's site, with essays, course notes, and a long-running forum on analytical design: <https://www.edwardtufte.com/>
+
+Tufte CSS (Dave Liepmann), a web stylesheet modeled on Tufte's books: <https://edwardtufte.github.io/tufte-css/>
+
+The `tufte` R package (Xie & Allaire), Tufte-style handouts from R Markdown in HTML and PDF: <https://rstudio.github.io/tufte/>
+
+The R Graph Gallery (Yan Holtz): <https://r-graph-gallery.com/>
+
+From Data to Viz (Holtz & Healy), a decision tree from data type to chart type: <https://www.data-to-viz.com/>
+
+Innovations for Poverty Action, *Data Visualization Principles*: <https://data.poverty-action.org/data-science/data-visualization/communicating/data-visualization-principles.html>
+
+Urban Institute, *Data Visualization Style Guide*, a model of a house style for policy research: <https://urbaninstitute.github.io/graphics-styleguide/>
+
+PolicyViz (Jon Schwabish), blog, podcast, and tools for policy graphics: <https://policyviz.com/>
+
+Storytelling with Data (Cole Nussbaumer Knaflic), blog and monthly challenges: <https://www.storytellingwithdata.com/>
+:::
+
+<footer>
+Unit 27, Research Communication &middot; Every chart on this page is drawn with data that ships with `ggplot2`. Source: `tufte-visualization-guide.Rmd`.
+</footer>

@@ -1827,3 +1827,52 @@
         - { label: Lecture, url: lectures4/classifiers/logistic-classifier-tutorial.html, kind: html }
         - { label: RMD Source, url: lectures4/classifiers/logistic-classifier-tutorial.rmd, kind: rmd, raw: true }
         - { label: Data (RDS), url: lectures4/classifiers/data/type_features_logit.rds, kind: data }
+
+- id: research-communication
+  part: "Part 5 — Research Communication"
+  number: "27"
+  title: Research Communication
+  tagline: A chart is an argument. Make it clean, make it honest, and tell the reader what to see.
+  summary: >
+    Covers how to present quantitative findings so a reader reaches the right conclusion quickly.
+    The visual communication section applies Tufte's principles to before-and-after charts in R
+    and follows one figure through a dozen rounds of revision.
+  overview: |
+    A regression table rarely persuades anyone on its own. Most readers meet your results as a
+    chart, and they decide in a few seconds what it says. This unit is about making that first
+    read the right one.
+
+    The visual communication section starts with Edward Tufte's principles: maximize the share
+    of ink that shows data, keep the size of an effect in the chart equal to its size in the
+    data, start in gray and add color only where it carries meaning, and split crowded charts
+    into small multiples. Each principle comes with a before and an after chart in `ggplot2`.
+    The guide then adds narrative: a headline that states the finding, context such as reference
+    lines and shaded periods, and a few annotations that point to the evidence. The iterative
+    design slides show the same process on a real figure from a research paper, one revision
+    at a time.
+  objectives:
+    - Apply the data-ink ratio, graphical integrity, gray-first highlighting, and small multiples to improve a default chart.
+    - Compute a lie factor and explain why bar charts must start at zero.
+    - Add narrative to a chart with a headline that states the finding, context, and a small number of annotations.
+    - Revise a figure through several drafts, naming what is not working in each before changing it.
+    - Find a suitable chart form and starter code in the R Graph Gallery.
+  lectures:
+    - group: Visual Communication
+      title: "Applying Tufte's Principles to Your Graphics"
+      blurb: >
+        Five before-and-after examples in ggplot2 (data-ink, graphical integrity, gray first then
+        highlight, small multiples, and narrative built in layers), a toolkit for annotating
+        charts, a checklist to use before you submit a figure, the R Graph Gallery, and
+        references for Tufte's books and other good resources.
+      links:
+        - { label: Guide, url: lectures4/research-communication/tufte-visualization-guide.html, kind: notes }
+        - { label: RMD Source, url: lectures4/research-communication/tufte-visualization-guide.Rmd, kind: rmd, raw: true }
+    - group: Visual Communication
+      title: "Iterative Design of Data Visualizations (annotated)"
+      blurb: >
+        One figure from a study of the nonprofit worker-to-CEO pay gap, redrawn slide by slide
+        from the first draft to the final graphic. Each slide says what the chart shows, what is
+        still not working, and the prompt that produced the next version. Inspired by the New
+        York Times graphics blog Charts'n'Things.
+      links:
+        - { label: Slides (PDF), url: lectures4/research-communication/iterative-design-of-data-viz-annotated.pdf, kind: pdf }

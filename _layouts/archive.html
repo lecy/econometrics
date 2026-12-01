@@ -397,6 +397,20 @@
   }
   .bib-intro{margin:0 0 .5rem;color:var(--ink-soft);font-size:var(--step--1);max-width:44rem;}
 
+  /* optional subsection headings inside a unit's lectures (item.group) */
+  .lec-group{
+    font-family:var(--font-body);
+    font-size:var(--step--1);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--accent-ink);
+    margin:1.6rem 0 0;
+    padding-bottom:.35rem;
+    border-bottom:1.5px solid var(--rule-strong);
+  }
+  .block-title + .lec-group{margin-top:.4rem;}
+
   /* item rows */
   .item{
     padding:1.05rem 0;
@@ -676,7 +690,12 @@
           {% if u.lectures %}
           <div class="block">
             <h3 class="block-title">Lectures &amp; Notes</h3>
+            {% assign prev_group = "" %}
             {% for item in u.lectures %}
+            {% if item.group and item.group != prev_group %}
+            <h4 class="lec-group">{{ item.group }}</h4>
+            {% assign prev_group = item.group %}
+            {% endif %}
             <div class="item">
               <h4>{{ item.title }}</h4>
               {% if item.blurb %}<p>{{ item.blurb }}</p>{% endif %}

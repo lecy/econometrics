@@ -146,6 +146,7 @@ exclude:
   - "labs3/*.Rmd"
   - "labs3/DATA/*.Rmd"
   - "handouts/*.rmd"
+  - "lectures4/research-communication/*.Rmd"
 
 sass:
   style:            compressed
