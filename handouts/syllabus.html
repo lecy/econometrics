@@ -202,7 +202,7 @@
   <div class="bar-inner">
     <a class="bar-brand" href="https://lecy.github.io/econometrics/">Applied Econometrics</a>
     <nav class="bar-nav">
-      <a class="part-link" href="#syllabus-part-1">Part 1</a><a class="part-link" href="#syllabus-part-2">Part 2</a><a class="part-link" href="#syllabus-part-3">Part 3</a><a class="part-link" href="#syllabus-part-4">Part 4</a>
+      <a class="part-link" href="#syllabus-part-1">Part 1</a><a class="part-link" href="#syllabus-part-2">Part 2</a><a class="part-link" href="#syllabus-part-3">Part 3</a><a class="part-link" href="#syllabus-part-4">Part 4</a><a class="part-link" href="#syllabus-part-5">Part 5</a>
       <a href="https://lecy.github.io/econometrics/">Course archive</a>
       <button type="button" onclick="window.print()">Print</button>
     </nav>
@@ -213,7 +213,7 @@
   <header class="masthead">
     <p class="eyebrow">Syllabus</p>
     <h1>Applied Econometrics</h1>
-    <p class="dek">Twenty-five units across four parts: regression foundations, research design and counterfactual reasoning, quasi-experimental estimators, and research integrity, meta-analysis, and reproducible workflows. Each unit lists its lectures and the reference material that goes with them.</p>
+    <p class="dek">Twenty-seven units across five parts: regression foundations, research design and counterfactual reasoning, quasi-experimental estimators, research integrity, meta-analysis, reproducible workflows, and classification, and research communication. Each unit lists its lectures and the reference material that goes with them.</p>
   </header>
 
 <div class="syl">
@@ -831,6 +831,7 @@
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/guides/01_grim_guide.pdf">Toolkit Guides: Checking Reported Statistics</a></li>
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/guides/02a1_pcurve_guide.pdf">Toolkit Guides: Detecting p-Hacking</a></li>
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/guides/02a2_forking_paths.pdf">Toolkit Guides: Forking Paths and the File Drawer</a></li>
+<li><a href="https://lecy.github.io/econometrics/lectures4/open-science/multiverse-analysis-notes.html">Multiverse Analysis</a></li>
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/guides/02b_bibliometric_guide.pdf">Toolkit Guides: Networks, Data Stewardship, and What Comes Next</a></li>
       </ul>
     </div>
@@ -838,6 +839,10 @@
       <p class="syl-label">Reference material</p>
       <ul class="syl-list">
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/pubs/The%20influence%20of%20hidden%20researcher%20decisions%20in%20applied%20microeconomics.pdf">The Influence of Hidden Researcher Decisions in Applied Microeconomics</a><span class="syl-cite">Huntington-Klein, N., et al. (2021). Economic Inquiry, 59(3), 944–960.</span></li>
+<li><a href="https://doi.org/10.1177/1745691616658637">Increasing Transparency Through a Multiverse Analysis</a><span class="syl-cite">Steegen, S., Tuerlinckx, F., Gelman, A., &amp; Vanpaemel, W. (2016). Perspectives on Psychological Science, 11(5), 702–712.</span></li>
+<li><a href="https://doi.org/10.1038/s41562-018-0506-1">The Association Between Adolescent Well-Being and Digital Technology Use</a><span class="syl-cite">Orben, A., &amp; Przybylski, A. K. (2019). Nature Human Behaviour, 3, 173–182.</span></li>
+<li><a href="https://doi.org/10.1177/0956797617723726">Probing Birth-Order Effects on Narrow Traits Using Specification-Curve Analysis</a><span class="syl-cite">Rohrer, J. M., Egloff, B., &amp; Schmukle, S. C. (2017). Psychological Science, 28(12), 1821–1832.</span></li>
+<li><a href="https://doi.org/10.1016/j.jclinepi.2015.05.029">Assessment of Vibration of Effects Due to Model Specification Can Demonstrate the Instability of Observational Associations</a><span class="syl-cite">Patel, C. J., Burford, B., &amp; Ioannidis, J. P. A. (2015). Journal of Clinical Epidemiology, 68(9), 1046–1058.</span></li>
       </ul>
     </div>
   </div>
@@ -888,8 +893,55 @@
       <ul class="syl-list">
 <li><a href="https://lecy.github.io/econometrics/lectures4/data-citation-standards.pdf">Emerging Data Citation Standards</a></li>
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/code-and-data-notes.html">Code and Data for the Social Sciences</a></li>
+<li><a href="https://lecy.github.io/econometrics/lectures4/open-science/data-corruption-notes.html">A Taxonomy of Data Corruption</a></li>
 <li><a href="https://lecy.github.io/econometrics/lectures4/open-science/pubs/reproducibility-guide-r.pdf">Reproducible Research in R</a></li>
 <li><a href="https://lecy.github.io/econometrics/handouts/rmd-template-guide.html">Building an R Markdown Template</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="syl-label">Reference material</p>
+      <ul class="syl-list">
+<li class="syl-none">None this unit</li>
+      </ul>
+    </div>
+  </div>
+</article>
+<article class="syl-unit" id="syllabus-classifiers">
+  <div class="syl-head">
+    <span class="syl-num">Unit 26</span>
+    <h3 class="syl-title"><a href="https://lecy.github.io/econometrics/#classifiers">Classifiers: Confusion Matrices and Thresholds</a></h3>
+  </div>
+  <p class="syl-summary">Uses logistic regression for prediction rather than inference. Two models on the same data show how accuracy can hide a classifier that misses most of what it is looking for, and how moving the cutoff fixes it when false positives and false negatives carry different costs.
+</p>
+  <div class="syl-cols">
+    <div>
+      <p class="syl-label">Lectures</p>
+      <ul class="syl-list">
+<li><a href="https://lecy.github.io/econometrics/lectures4/classifiers/logistic-classifier-tutorial.html">Logistic Regression, Confusion Matrices, and Choosing a Threshold</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="syl-label">Reference material</p>
+      <ul class="syl-list">
+<li class="syl-none">None this unit</li>
+      </ul>
+    </div>
+  </div>
+</article>
+<h2 class="syl-part" id="syllabus-part-5">Part 5 — Research Communication</h2>
+<article class="syl-unit" id="syllabus-research-communication">
+  <div class="syl-head">
+    <span class="syl-num">Unit 27</span>
+    <h3 class="syl-title"><a href="https://lecy.github.io/econometrics/#research-communication">Research Communication</a></h3>
+  </div>
+  <p class="syl-summary">Covers how to present quantitative findings so a reader reaches the right conclusion quickly. The visual communication section applies Tufte&#39;s principles to before-and-after charts in R and follows one figure through a dozen rounds of revision.
+</p>
+  <div class="syl-cols">
+    <div>
+      <p class="syl-label">Lectures</p>
+      <ul class="syl-list">
+<li><a href="https://lecy.github.io/econometrics/lectures4/research-communication/tufte-visualization-guide.html">Applying Tufte&#39;s Principles to Your Graphics</a></li>
+<li><a href="https://lecy.github.io/econometrics/lectures4/research-communication/iterative-design-of-data-viz-annotated.pdf">Iterative Design of Data Visualizations (annotated)</a></li>
       </ul>
     </div>
     <div>
